@@ -1,0 +1,139 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Starting soon</title>
+<style>
+  @font-face { font-family: Archivo; src: url(https://kaption.one/fonts/archivo-latin.woff2); font-weight: 100 900; }
+  @font-face { font-family: Archivo; src: url(https://kaption.one/fonts/archivo-latin-ext.woff2); font-weight: 100 900; unicode-range: U+0100-02AF; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1920px; height: 1080px; overflow: hidden; font-family: Archivo, "Segoe UI", system-ui, sans-serif; color: #fff; }
+  body::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #060a14e0, #060a1466 60%, #060a1433), linear-gradient(#060a1400 60%, #060a14d9); }
+  canvas { position: absolute; inset: 0; }
+  main { position: absolute; inset: 150px 110px 90px; display: flex; flex-direction: column; }
+  h1 { font-size: var(--size); white-space: nowrap; line-height: .95; font-weight: 900; letter-spacing: -.045em; }
+  h1 span { display: inline-block; animation: rise 1s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--n) * 40ms); }
+  #clock { margin-top: 34px; font-size: 250px; line-height: 1; font-weight: 900; letter-spacing: -.05em; font-variant-numeric: tabular-nums; color: var(--game); text-shadow: 0 0 90px color-mix(in srgb, var(--game) 55%, transparent); }
+  #cards { display: flex; gap: 26px; margin-top: auto; }
+  .card { position: relative; display: flex; align-items: center; gap: 22px; height: 168px; padding: 0 40px 0 0; overflow: hidden; border-radius: 26px; background: #0a0e19eb; animation: rise 1s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(.7s + var(--n) * .15s); }
+  .card.text { padding-left: 34px; }
+  .words { font-size: 26px; font-weight: 600; color: #b9c2d6; white-space: nowrap; }
+  .card b { display: block; margin-top: 4px; font-size: 42px; font-weight: 800; letter-spacing: -.03em; color: #fff; }
+  .card small { display: block; font-size: 26px; font-weight: 700; color: var(--game); }
+  .faces { display: flex; align-self: stretch; }
+  .faces div { position: relative; width: 150px; overflow: hidden; background: linear-gradient(#b98545, #57391b); border-right: 3px solid #0a0e19; }
+  .faces img { position: absolute; left: 50%; top: 46%; max-width: none; }
+  footer { position: absolute; right: 110px; top: 160px; font-size: 32px; font-weight: 700; }
+  @keyframes rise { from { opacity: 0; translate: 0 70px; } }
+</style>
+<canvas id="sky" width="1920" height="1080"></canvas>
+<main>
+  <h1 id="title"></h1>
+  <div id="clock"></div>
+  <div id="cards"></div>
+</main>
+<footer>kaption.one</footer>
+<script>
+  // Your key: https://kaption.one/developers/keys/
+  const KEY = "kpt_your_key";
+  const GAME = "genshin"; // genshin, starrail, zzz, wuwa, endfield
+  const MINUTES = 10; // the countdown starts when the scene opens
+  const TEXT = "Starting soon";
+  const GAMES = {
+    genshin: ["Genshin Impact", "#ffc65c"], starrail: ["Honkai: Star Rail", "#7fe0f2"], zzz: ["Zenless Zone Zero", "#ff9040"],
+    wuwa: ["Wuthering Waves", "#45dccb"], endfield: ["Arknights: Endfield", "#ffe920"],
+  };
+  const words = new Intl.RelativeTimeFormat("en"); // the language of "in 7 days"
+
+  const $ = id => document.getElementById(id);
+  const ask = path => fetch("https://api.kaption.one/v1/" + path, {
+    headers: { Authorization: "Bearer " + KEY },
+  }).then(r => r.ok ? r.json() : null).catch(() => null);
+  document.body.style.setProperty("--game", GAMES[GAME][1]);
+  $("title").style.setProperty("--size", Math.min(150, 2500 / TEXT.length) + "px");
+  $("title").replaceChildren(...[...TEXT].map((letter, n) => {
+    const box = Object.assign(document.createElement("span"), { textContent: letter === " " ? "\u00a0" : letter });
+    box.style.setProperty("--n", n);
+    return box;
+  }));
+
+  let end = Date.now() + MINUTES * 6e4;
+  function clock() {
+    const left = Math.max(0, Math.round((end - Date.now()) / 1000));
+    $("clock").textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+  }
+  clock();
+  setInterval(clock, 500);
+  // OBS loads the page early. The countdown starts again when the scene is on air.
+  addEventListener("obsSourceActiveChanged", e => { if (e.detail.active) { end = Date.now() + MINUTES * 6e4; clock(); } });
+
+  function left(date) {
+    const hours = Math.max(1, Math.round((Date.parse(date) - Date.now()) / 36e5));
+    return hours < 48 ? words.format(hours, "hour") : words.format(Math.round(hours / 24), "day");
+  }
+  // A character's picture placed so that the face lands in the upper middle of its tile.
+  function portrait({ art, face }, n, size) {
+    const tile = document.createElement("div");
+    const picture = Object.assign(new Image(), { src: art, alt: "" });
+    picture.style.cssText = `width: ${size / face.width}px; transform: translate(${-100 * face.x}%, ${-100 * face.y}%)`;
+    tile.style.setProperty("--n", n);
+    tile.append(picture);
+    return tile;
+  }
+  function card(n, label, name, note, faces = []) {
+    const box = Object.assign(document.createElement("div"), { className: faces.length ? "card" : "card text" });
+    box.style.setProperty("--n", n);
+    if (faces.length) {
+      const row = Object.assign(document.createElement("section"), { className: "faces" });
+      row.append(...faces.map((c, i) => portrait(c, i, 80)));
+      box.append(row);
+    }
+    const text = Object.assign(document.createElement("div"), { className: "words" });
+    text.append(label, Object.assign(document.createElement("b"), { textContent: name }), Object.assign(document.createElement("small"), { textContent: note }));
+    box.append(text);
+    return box;
+  }
+  let calendar, codes; // a failed request keeps the last answer
+  async function load() {
+    const [dates, open] = await Promise.all([ask(GAME + "/calendar"), ask(GAME + "/codes")]);
+    calendar = dates ?? calendar;
+    codes = open ?? codes;
+    const now = Date.now();
+    const banner = calendar?.items.find(i => i.kind === "banner" && i.name && !(Date.parse(i.startsAt) > now) && Date.parse(i.endsAt) > now);
+    const code = codes?.items[0];
+    const cards = [];
+    if (banner) cards.push(card(0, GAMES[GAME][0] + " banner", banner.name, "ends " + left(banner.endsAt), banner.characters.filter(c => c.face).slice(0, 3)));
+    if (code) cards.push(card(1, "Code", code.code, code.rewards.slice(0, 1).map(r => r.count + " × " + r.name).join("")));
+    if (calendar || codes) $("cards").replaceChildren(...cards);
+  }
+  load();
+  setInterval(load, 600000); // ask again every 10 minutes
+
+  // Snow, star streaks, sparks, bubbles or petals, each game its own.
+  const LOOK = { genshin: [150, 0, 1, 3.4], starrail: [90, -9, 5, 2.2], zzz: [120, 3, -6, 2.6], wuwa: [90, 0, -1.6, 7], endfield: [80, 2.4, 1.4, 6] }[GAME];
+  const pen = $("sky").getContext("2d");
+  const dots = Array.from({ length: LOOK[0] }, () => ({ x: Math.random() * 1920, y: Math.random() * 1080, z: .3 + Math.random() * .7, t: Math.random() * 6 }));
+  function draw(time) {
+    pen.clearRect(0, 0, 1920, 1080);
+    pen.fillStyle = pen.strokeStyle = GAMES[GAME][1];
+    for (const dot of dots) {
+      dot.x = (dot.x + LOOK[1] * dot.z + Math.sin(time / 900 + dot.t) * .6 + 1940) % 1940;
+      dot.y = (dot.y + LOOK[2] * dot.z + 1100) % 1100;
+      const size = LOOK[3] * dot.z;
+      pen.globalAlpha = (.35 + .4 * Math.sin(time / 700 + dot.t) ** 2) * dot.z;
+      pen.beginPath();
+      if (GAME === "starrail" || GAME === "zzz") {
+        pen.lineWidth = size;
+        pen.moveTo(dot.x, dot.y);
+        pen.lineTo(dot.x - LOOK[1] * 9 * dot.z, dot.y - LOOK[2] * 9 * dot.z);
+        pen.stroke();
+      } else if (GAME === "endfield") {
+        pen.ellipse(dot.x, dot.y, size * 1.7, size * .8, time / 900 + dot.t, 0, 7);
+        pen.fill();
+      } else {
+        pen.arc(dot.x, dot.y, size, 0, 7);
+        GAME === "wuwa" ? (pen.lineWidth = 1.6, pen.stroke()) : pen.fill();
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+</script>

@@ -1,0 +1,5249 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Kaption API",
+    "version": "1.0.0",
+    "description": "Free with a visible source link. Lists show one example item or an empty result. Data and counts change. Ignore new fields. No v1 fields are removed or renamed. Removals require v2 and six months of notice in the changelog."
+  },
+  "servers": [
+    {
+      "url": "https://api.kaption.one"
+    }
+  ],
+  "externalDocs": {
+    "url": "https://kaption.one/developers/api/"
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Kaption API key"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/v1/games": {
+      "get": {
+        "operationId": "games",
+        "summary": "Games and available feeds",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Games and available feeds",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schema": {
+                      "type": "integer",
+                      "const": 1
+                    },
+                    "source": {
+                      "type": "string",
+                      "format": "uri",
+                      "pattern": "^https://kaption[.]one/",
+                      "description": "Visible credit link. Prefer the item source where present."
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "game": {
+                            "type": "string",
+                            "description": "Game ID from GET /v1/games"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "feeds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "source": {
+                            "type": "string",
+                            "format": "uri",
+                            "pattern": "^https://kaption[.]one/",
+                            "description": "Visible credit link. Prefer the item source where present."
+                          }
+                        },
+                        "required": [
+                          "game",
+                          "name",
+                          "version",
+                          "feeds",
+                          "source"
+                        ]
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "nextOffset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "schema",
+                    "source",
+                    "items",
+                    "total",
+                    "nextOffset"
+                  ]
+                },
+                "example": {
+                  "schema": 1,
+                  "source": "https://kaption.one/characters/zenless-zone-zero/",
+                  "items": [
+                    {
+                      "game": "zzz",
+                      "name": "Zenless Zone Zero",
+                      "version": "3.4",
+                      "source": "https://kaption.one/characters/zenless-zone-zero/",
+                      "feeds": [
+                        "codes",
+                        "characters",
+                        "tiers",
+                        "calendar",
+                        "endgame",
+                        "pull-odds"
+                      ]
+                    }
+                  ],
+                  "total": 5,
+                  "nextOffset": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Check the request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "message": "Check the request parameters."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "missing_key",
+                        "invalid_key"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "missing_key",
+                  "message": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "unknown_game"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "not_found",
+                  "message": "No matching record."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Wait before trying again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "daily_limit"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "message": "Wait before trying again."
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds until the next available call."
+              }
+            }
+          },
+          "503": {
+            "description": "Data unavailable. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unavailable"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "unavailable",
+                  "message": "Data unavailable. Try again later."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/{game}/codes": {
+      "get": {
+        "operationId": "codes",
+        "summary": "Active redeem codes and known rewards",
+        "parameters": [
+          {
+            "name": "game",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Game ID from GET /v1/games"
+            },
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active redeem codes and known rewards",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schema": {
+                      "type": "integer",
+                      "const": 1
+                    },
+                    "source": {
+                      "type": "string",
+                      "format": "uri",
+                      "pattern": "^https://kaption[.]one/",
+                      "description": "Visible credit link. Prefer the item source where present."
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "description": "EXAMPLECODE is a fictional example."
+                          },
+                          "official": {
+                            "type": "boolean",
+                            "description": "True for a publisher announcement, video, post or HoYoLAB panel."
+                          },
+                          "rewards": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "count"
+                              ]
+                            }
+                          },
+                          "expiresAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "source": {
+                            "type": "string",
+                            "format": "uri",
+                            "pattern": "^https://kaption[.]one/",
+                            "description": "Visible credit link. Prefer the item source where present."
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "official",
+                          "rewards",
+                          "expiresAt",
+                          "source"
+                        ]
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "nextOffset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "schema",
+                    "source",
+                    "items",
+                    "total",
+                    "nextOffset"
+                  ]
+                },
+                "example": {
+                  "schema": 1,
+                  "source": "https://kaption.one/codes/genshin-impact/",
+                  "items": [
+                    {
+                      "code": "EXAMPLECODE",
+                      "official": false,
+                      "rewards": [
+                        {
+                          "name": "Primogem",
+                          "count": 60
+                        }
+                      ],
+                      "expiresAt": "2027-01-05T16:59:00Z",
+                      "source": "https://kaption.one/codes/genshin-impact/"
+                    }
+                  ],
+                  "total": 1,
+                  "nextOffset": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Check the request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "message": "Check the request parameters."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "missing_key",
+                        "invalid_key"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "missing_key",
+                  "message": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "unknown_game"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "not_found",
+                  "message": "No matching record."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Wait before trying again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "daily_limit"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "message": "Wait before trying again."
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds until the next available call."
+              }
+            }
+          },
+          "503": {
+            "description": "Data unavailable. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unavailable"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "unavailable",
+                  "message": "Data unavailable. Try again later."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/{game}/calendar": {
+      "get": {
+        "operationId": "calendar",
+        "summary": "Current and upcoming dates",
+        "parameters": [
+          {
+            "name": "game",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Game ID from GET /v1/games"
+            },
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current and upcoming dates",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schema": {
+                      "type": "integer",
+                      "const": 1
+                    },
+                    "source": {
+                      "type": "string",
+                      "format": "uri",
+                      "pattern": "^https://kaption[.]one/",
+                      "description": "Visible credit link. Prefer the item source where present."
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "enum": [
+                              "banner",
+                              "event",
+                              "version",
+                              "reset"
+                            ]
+                          },
+                          "name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "day": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date"
+                          },
+                          "startsAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "startsDay": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date",
+                            "description": "The day of the version update a banner or event opens with. startsAt is null then."
+                          },
+                          "endsAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "source": {
+                            "type": "string",
+                            "format": "uri",
+                            "pattern": "^https://kaption[.]one/",
+                            "description": "Visible credit link. Prefer the item source where present."
+                          },
+                          "characters": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "source": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "format": "uri"
+                                },
+                                "icon": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "format": "uri",
+                                  "description": "Square portrait, 192 pixels, transparent."
+                                },
+                                "art": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "format": "uri",
+                                  "description": "Full art, transparent."
+                                },
+                                "face": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "x": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1
+                                    },
+                                    "y": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1
+                                    },
+                                    "width": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1
+                                    }
+                                  },
+                                  "required": [
+                                    "x",
+                                    "y",
+                                    "width"
+                                  ],
+                                  "description": "Where the face is on the art: its centre and width as shares of the art, for a crop."
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "source",
+                                "icon",
+                                "art",
+                                "face"
+                              ]
+                            },
+                            "description": "Who a banner features. Empty for other kinds."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "name",
+                          "day",
+                          "startsAt",
+                          "startsDay",
+                          "endsAt",
+                          "source",
+                          "characters"
+                        ]
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "nextOffset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "schema",
+                    "source",
+                    "items",
+                    "total",
+                    "nextOffset"
+                  ]
+                },
+                "example": {
+                  "schema": 1,
+                  "source": "https://kaption.one/banners/genshin-impact/",
+                  "items": [
+                    {
+                      "kind": "banner",
+                      "name": "Anastasya, Danica",
+                      "startsAt": null,
+                      "startsDay": "2026-12-16",
+                      "endsAt": "2027-01-05T16:59:00Z",
+                      "day": null,
+                      "source": "https://kaption.one/banners/genshin-impact/",
+                      "characters": [
+                        {
+                          "name": "Anastasya",
+                          "source": "https://kaption.one/characters/genshin-impact/anastasya/",
+                          "icon": "https://kaption.one/img/characters/genshin/portrait/UI_AvatarIcon_Anastasya.webp",
+                          "art": "https://kaption.one/img/characters/genshin/splash/UI_Gacha_AvatarImg_Anastasya.webp",
+                          "face": {
+                            "x": 0.462,
+                            "y": 0.281,
+                            "width": 0.036
+                          }
+                        },
+                        {
+                          "name": "Danica",
+                          "source": "https://kaption.one/characters/genshin-impact/danica/",
+                          "icon": "https://kaption.one/img/characters/genshin/portrait/UI_AvatarIcon_Danica.webp",
+                          "art": "https://kaption.one/img/characters/genshin/splash/UI_Gacha_AvatarImg_Danica.webp",
+                          "face": {
+                            "x": 0.61,
+                            "y": 0.195,
+                            "width": 0.046
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "total": 4,
+                  "nextOffset": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Check the request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "message": "Check the request parameters."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "missing_key",
+                        "invalid_key"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "missing_key",
+                  "message": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "unknown_game"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "not_found",
+                  "message": "No matching record."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Wait before trying again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "daily_limit"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "message": "Wait before trying again."
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds until the next available call."
+              }
+            }
+          },
+          "503": {
+            "description": "Data unavailable. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unavailable"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "unavailable",
+                  "message": "Data unavailable. Try again later."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/{game}/characters": {
+      "get": {
+        "operationId": "characters",
+        "summary": "Released characters",
+        "parameters": [
+          {
+            "name": "game",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Game ID from GET /v1/games"
+            },
+            "required": true
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": false
+          },
+          {
+            "name": "element",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "rarity",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Released characters",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schema": {
+                      "type": "integer",
+                      "const": 1
+                    },
+                    "source": {
+                      "type": "string",
+                      "format": "uri",
+                      "pattern": "^https://kaption[.]one/",
+                      "description": "Visible credit link. Prefer the item source where present."
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "slug": {
+                            "type": "string"
+                          },
+                          "element": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "type": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "rarity": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "releaseDay": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date"
+                          },
+                          "role": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "tier": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "source": {
+                            "type": "string",
+                            "format": "uri",
+                            "pattern": "^https://kaption[.]one/",
+                            "description": "Visible credit link. Prefer the item source where present."
+                          },
+                          "icon": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uri",
+                            "description": "Square portrait, 192 pixels, transparent."
+                          },
+                          "art": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uri",
+                            "description": "Full art, transparent."
+                          },
+                          "face": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "x": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              },
+                              "y": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              },
+                              "width": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              }
+                            },
+                            "required": [
+                              "x",
+                              "y",
+                              "width"
+                            ],
+                            "description": "Where the face is on the art: its centre and width as shares of the art, for a crop."
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "slug",
+                          "element",
+                          "type",
+                          "rarity",
+                          "releaseDay",
+                          "role",
+                          "tier",
+                          "source",
+                          "icon",
+                          "art",
+                          "face"
+                        ]
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "nextOffset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "schema",
+                    "source",
+                    "items",
+                    "total",
+                    "nextOffset"
+                  ]
+                },
+                "example": {
+                  "schema": 1,
+                  "source": "https://kaption.one/characters/genshin-impact/kamisato-ayaka/",
+                  "items": [
+                    {
+                      "name": "Kamisato Ayaka",
+                      "slug": "kamisato-ayaka",
+                      "element": "Cryo",
+                      "type": "Sword",
+                      "rarity": "5",
+                      "releaseDay": "2021-07-21",
+                      "role": "Main DPS",
+                      "tier": "B",
+                      "source": "https://kaption.one/characters/genshin-impact/kamisato-ayaka/",
+                      "icon": "https://kaption.one/img/characters/genshin/portrait/UI_AvatarIcon_Ayaka.webp",
+                      "art": "https://kaption.one/img/characters/genshin/splash/UI_Gacha_AvatarImg_Ayaka.webp",
+                      "face": {
+                        "x": 0.432,
+                        "y": 0.269,
+                        "width": 0.051
+                      }
+                    }
+                  ],
+                  "total": 1,
+                  "nextOffset": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Check the request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "message": "Check the request parameters."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "missing_key",
+                        "invalid_key"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "missing_key",
+                  "message": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "unknown_game"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "not_found",
+                  "message": "No matching record."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Wait before trying again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "daily_limit"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "message": "Wait before trying again."
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds until the next available call."
+              }
+            }
+          },
+          "503": {
+            "description": "Data unavailable. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unavailable"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "unavailable",
+                  "message": "Data unavailable. Try again later."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/{game}/characters/{slug}": {
+      "get": {
+        "operationId": "character",
+        "summary": "Character and build",
+        "parameters": [
+          {
+            "name": "game",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Game ID from GET /v1/games"
+            },
+            "required": true
+          },
+          {
+            "name": "slug",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Character and build",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schema": {
+                      "type": "integer",
+                      "const": 1
+                    },
+                    "source": {
+                      "type": "string",
+                      "format": "uri",
+                      "pattern": "^https://kaption[.]one/",
+                      "description": "Visible credit link. Prefer the item source where present."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "element": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "rarity": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "releaseDay": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date"
+                    },
+                    "role": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "tier": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "icon": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uri",
+                      "description": "Square portrait, 192 pixels, transparent."
+                    },
+                    "art": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uri",
+                      "description": "Full art, transparent."
+                    },
+                    "face": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y",
+                        "width"
+                      ],
+                      "description": "Where the face is on the art: its centre and width as shares of the art, for a crop."
+                    },
+                    "build": {
+                      "type": "object",
+                      "properties": {
+                        "weapons": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "sets": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "pieces": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "combine": {
+                                "type": "boolean"
+                              },
+                              "options": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "pieces",
+                              "combine",
+                              "options"
+                            ]
+                          }
+                        },
+                        "mainStats": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "slot": {
+                                "type": "string"
+                              },
+                              "stats": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "slot",
+                              "stats"
+                            ]
+                          }
+                        },
+                        "statGoals": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "stat": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "stat",
+                              "value"
+                            ]
+                          }
+                        },
+                        "levelOrder": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "teams": {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "weapons",
+                        "sets",
+                        "mainStats",
+                        "statGoals",
+                        "levelOrder",
+                        "teams"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "schema",
+                    "source",
+                    "name",
+                    "slug",
+                    "element",
+                    "type",
+                    "rarity",
+                    "releaseDay",
+                    "role",
+                    "tier",
+                    "icon",
+                    "art",
+                    "face",
+                    "build"
+                  ]
+                },
+                "example": {
+                  "schema": 1,
+                  "name": "Kamisato Ayaka",
+                  "slug": "kamisato-ayaka",
+                  "element": "Cryo",
+                  "type": "Sword",
+                  "rarity": "5",
+                  "releaseDay": "2021-07-21",
+                  "role": "Main DPS",
+                  "tier": "B",
+                  "source": "https://kaption.one/characters/genshin-impact/kamisato-ayaka/",
+                  "icon": "https://kaption.one/img/characters/genshin/portrait/UI_AvatarIcon_Ayaka.webp",
+                  "art": "https://kaption.one/img/characters/genshin/splash/UI_Gacha_AvatarImg_Ayaka.webp",
+                  "face": {
+                    "x": 0.432,
+                    "y": 0.269,
+                    "width": 0.051
+                  },
+                  "build": {
+                    "weapons": [
+                      "Mistsplitter Reforged",
+                      "Azurelight",
+                      "Primordial Jade Cutter"
+                    ],
+                    "sets": [
+                      {
+                        "pieces": 4,
+                        "combine": false,
+                        "options": [
+                          "Blizzard Strayer"
+                        ]
+                      },
+                      {
+                        "pieces": 2,
+                        "combine": true,
+                        "options": [
+                          "Blizzard Strayer",
+                          "Noblesse Oblige"
+                        ]
+                      },
+                      {
+                        "pieces": 4,
+                        "combine": false,
+                        "options": [
+                          "A Day Carved From Rising Winds"
+                        ]
+                      },
+                      {
+                        "pieces": null,
+                        "combine": false,
+                        "options": [
+                          "Marechaussee Hunter"
+                        ]
+                      }
+                    ],
+                    "mainStats": [
+                      {
+                        "slot": "Sands",
+                        "stats": [
+                          "ATK%",
+                          "Energy Recharge"
+                        ]
+                      },
+                      {
+                        "slot": "Goblet",
+                        "stats": [
+                          "Cryo DMG Bonus",
+                          "ATK%"
+                        ]
+                      },
+                      {
+                        "slot": "Circlet",
+                        "stats": [
+                          "CRIT DMG",
+                          "CRIT Rate"
+                        ]
+                      }
+                    ],
+                    "statGoals": [],
+                    "levelOrder": [
+                      "Kamisato Art: Soumetsu",
+                      "Kamisato Art: Kabuki",
+                      "Kamisato Art: Hyouka"
+                    ],
+                    "teams": [
+                      [
+                        "Kamisato Ayaka",
+                        "Furina",
+                        "Vodyanitsa",
+                        "Escoffier"
+                      ],
+                      [
+                        "Kamisato Ayaka",
+                        "Kaeya",
+                        "Barbara",
+                        "Traveler (Anemo)"
+                      ],
+                      [
+                        "Kamisato Ayaka",
+                        "Shenhe",
+                        "Sangonomiya Kokomi",
+                        "Kaedehara Kazuha"
+                      ],
+                      [
+                        "Kamisato Ayaka",
+                        "Durin",
+                        "Xiangling",
+                        "Diona"
+                      ],
+                      [
+                        "Kamisato Ayaka",
+                        "Shenhe",
+                        "Mona",
+                        "Kaedehara Kazuha"
+                      ],
+                      [
+                        "Kamisato Ayaka",
+                        "Diona",
+                        "Barbara",
+                        "Sucrose"
+                      ],
+                      [
+                        "Kamisato Ayaka",
+                        "Layla",
+                        "Shenhe",
+                        "Kaedehara Kazuha"
+                      ],
+                      [
+                        "Kamisato Ayaka",
+                        "Durin",
+                        "Bennett",
+                        "Diona"
+                      ]
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Check the request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "message": "Check the request parameters."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "missing_key",
+                        "invalid_key"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "missing_key",
+                  "message": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "unknown_game"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "not_found",
+                  "message": "No matching record."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Wait before trying again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "daily_limit"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "message": "Wait before trying again."
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds until the next available call."
+              }
+            }
+          },
+          "503": {
+            "description": "Data unavailable. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unavailable"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "unavailable",
+                  "message": "Data unavailable. Try again later."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/{game}/tiers": {
+      "get": {
+        "operationId": "tiers",
+        "summary": "Kaption ratings by role",
+        "parameters": [
+          {
+            "name": "game",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Game ID from GET /v1/games"
+            },
+            "required": true
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kaption ratings by role",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schema": {
+                      "type": "integer",
+                      "const": 1
+                    },
+                    "source": {
+                      "type": "string",
+                      "format": "uri",
+                      "pattern": "^https://kaption[.]one/",
+                      "description": "Visible credit link. Prefer the item source where present."
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "slug": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string"
+                          },
+                          "tier": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "string"
+                          },
+                          "source": {
+                            "type": "string",
+                            "format": "uri",
+                            "pattern": "^https://kaption[.]one/",
+                            "description": "Visible credit link. Prefer the item source where present."
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "slug",
+                          "role",
+                          "tier",
+                          "reason",
+                          "version",
+                          "source"
+                        ]
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "nextOffset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "schema",
+                    "source",
+                    "items",
+                    "total",
+                    "nextOffset"
+                  ]
+                },
+                "example": {
+                  "schema": 1,
+                  "source": "https://kaption.one/tier-list/genshin-impact/#c-mavuika",
+                  "items": [
+                    {
+                      "name": "Mavuika",
+                      "slug": "mavuika",
+                      "role": "Main DPS",
+                      "tier": "S",
+                      "reason": "Mavuika is an S as a main: she can use her Elemental Burst without Energy and gets an ATK buff when teammates trigger a Nightsoul Burst.",
+                      "version": "7.3",
+                      "source": "https://kaption.one/tier-list/genshin-impact/#c-mavuika"
+                    }
+                  ],
+                  "total": 129,
+                  "nextOffset": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Check the request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "message": "Check the request parameters."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "missing_key",
+                        "invalid_key"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "missing_key",
+                  "message": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "unknown_game"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "not_found",
+                  "message": "No matching record."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Wait before trying again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "daily_limit"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "message": "Wait before trying again."
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds until the next available call."
+              }
+            }
+          },
+          "503": {
+            "description": "Data unavailable. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unavailable"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "unavailable",
+                  "message": "Data unavailable. Try again later."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/{game}/banners": {
+      "get": {
+        "operationId": "banners",
+        "summary": "Past banners and days since the last one",
+        "parameters": [
+          {
+            "name": "game",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Game ID from GET /v1/games"
+            },
+            "required": true
+          },
+          {
+            "name": "character",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Past banners and days since the last one",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schema": {
+                      "type": "integer",
+                      "const": 1
+                    },
+                    "source": {
+                      "type": "string",
+                      "format": "uri",
+                      "pattern": "^https://kaption[.]one/",
+                      "description": "Visible credit link. Prefer the item source where present."
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "character": {
+                            "type": "string"
+                          },
+                          "start": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "end": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "daysSinceLast": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "source": {
+                            "type": "string",
+                            "format": "uri",
+                            "pattern": "^https://kaption[.]one/",
+                            "description": "Visible credit link. Prefer the item source where present."
+                          }
+                        },
+                        "required": [
+                          "character",
+                          "start",
+                          "end",
+                          "daysSinceLast",
+                          "source"
+                        ]
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "nextOffset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "schema",
+                    "source",
+                    "items",
+                    "total",
+                    "nextOffset"
+                  ]
+                },
+                "example": {
+                  "schema": 1,
+                  "source": "https://kaption.one/numbers/hu-tao-rerun/",
+                  "items": [
+                    {
+                      "character": "Chasca",
+                      "start": "2026-11-24",
+                      "end": "2026-12-15",
+                      "daysSinceLast": 14,
+                      "source": "https://kaption.one/numbers/hu-tao-rerun/"
+                    }
+                  ],
+                  "total": 4,
+                  "nextOffset": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Check the request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "message": "Check the request parameters."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "missing_key",
+                        "invalid_key"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "missing_key",
+                  "message": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "unknown_game"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "not_found",
+                  "message": "No matching record."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Wait before trying again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "daily_limit"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "message": "Wait before trying again."
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds until the next available call."
+              }
+            }
+          },
+          "503": {
+            "description": "Data unavailable. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unavailable"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "unavailable",
+                  "message": "Data unavailable. Try again later."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/{game}/endgame": {
+      "get": {
+        "operationId": "endgame",
+        "summary": "Current endgame seasons",
+        "parameters": [
+          {
+            "name": "game",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Game ID from GET /v1/games"
+            },
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current endgame seasons",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schema": {
+                      "type": "integer",
+                      "const": 1
+                    },
+                    "source": {
+                      "type": "string",
+                      "format": "uri",
+                      "pattern": "^https://kaption[.]one/",
+                      "description": "Visible credit link. Prefer the item source where present."
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "season": {
+                            "type": "string"
+                          },
+                          "startsAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "endsAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "favours": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "source": {
+                            "type": "string",
+                            "format": "uri",
+                            "pattern": "^https://kaption[.]one/",
+                            "description": "Visible credit link. Prefer the item source where present."
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "season",
+                          "startsAt",
+                          "endsAt",
+                          "favours",
+                          "source"
+                        ]
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "nextOffset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "schema",
+                    "source",
+                    "items",
+                    "total",
+                    "nextOffset"
+                  ]
+                },
+                "example": {
+                  "schema": 1,
+                  "source": "https://kaption.one/endgame/genshin-impact/stygian-onslaught/",
+                  "items": [
+                    {
+                      "name": "Stygian Onslaught",
+                      "season": "Frostblade Clash",
+                      "startsAt": "2026-12-23T02:00:00Z",
+                      "endsAt": null,
+                      "favours": [
+                        "High-Frequency DMG",
+                        "Stellar Glimmer"
+                      ],
+                      "source": "https://kaption.one/endgame/genshin-impact/stygian-onslaught/"
+                    }
+                  ],
+                  "total": 3,
+                  "nextOffset": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Check the request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "message": "Check the request parameters."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "missing_key",
+                        "invalid_key"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "missing_key",
+                  "message": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "unknown_game"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "not_found",
+                  "message": "No matching record."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Wait before trying again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "daily_limit"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "message": "Wait before trying again."
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds until the next available call."
+              }
+            }
+          },
+          "503": {
+            "description": "Data unavailable. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unavailable"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "unavailable",
+                  "message": "Data unavailable. Try again later."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/{game}/quests": {
+      "get": {
+        "operationId": "quests",
+        "summary": "Quest guides",
+        "parameters": [
+          {
+            "name": "game",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Game ID from GET /v1/games"
+            },
+            "required": true
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Quest guides",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schema": {
+                      "type": "integer",
+                      "const": 1
+                    },
+                    "source": {
+                      "type": "string",
+                      "format": "uri",
+                      "pattern": "^https://kaption[.]one/",
+                      "description": "Visible credit link. Prefer the item source where present."
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "source": {
+                            "type": "string",
+                            "format": "uri",
+                            "pattern": "^https://kaption[.]one/",
+                            "description": "Visible credit link. Prefer the item source where present."
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "kind",
+                          "source"
+                        ]
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "nextOffset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "schema",
+                    "source",
+                    "items",
+                    "total",
+                    "nextOffset"
+                  ]
+                },
+                "example": {
+                  "schema": 1,
+                  "source": "https://kaption.one/quests/genshin-impact/woven-wishes/",
+                  "items": [
+                    {
+                      "name": "Woven Wishes",
+                      "kind": null,
+                      "source": "https://kaption.one/quests/genshin-impact/woven-wishes/"
+                    }
+                  ],
+                  "total": 1,
+                  "nextOffset": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Check the request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "message": "Check the request parameters."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "missing_key",
+                        "invalid_key"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "missing_key",
+                  "message": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "unknown_game"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "not_found",
+                  "message": "No matching record."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Wait before trying again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "daily_limit"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "message": "Wait before trying again."
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds until the next available call."
+              }
+            }
+          },
+          "503": {
+            "description": "Data unavailable. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unavailable"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "unavailable",
+                  "message": "Data unavailable. Try again later."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/{game}/updates": {
+      "get": {
+        "operationId": "updates",
+        "summary": "News and patch notes",
+        "parameters": [
+          {
+            "name": "game",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Game ID from GET /v1/games"
+            },
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "News and patch notes",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schema": {
+                      "type": "integer",
+                      "const": 1
+                    },
+                    "source": {
+                      "type": "string",
+                      "format": "uri",
+                      "pattern": "^https://kaption[.]one/",
+                      "description": "Visible credit link. Prefer the item source where present."
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string"
+                          },
+                          "day": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "source": {
+                            "type": "string",
+                            "format": "uri",
+                            "pattern": "^https://kaption[.]one/",
+                            "description": "Visible credit link. Prefer the item source where present."
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "day",
+                          "source"
+                        ]
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "nextOffset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "schema",
+                    "source",
+                    "items",
+                    "total",
+                    "nextOffset"
+                  ]
+                },
+                "example": {
+                  "schema": 1,
+                  "source": "https://kaption.one/news/genshin-impact-danica-anastasya-teams/",
+                  "items": [
+                    {
+                      "title": "How to play Danica in Genshin: shield, rotation and teams",
+                      "day": "2026-12-16",
+                      "source": "https://kaption.one/news/genshin-impact-danica-anastasya-teams/"
+                    }
+                  ],
+                  "total": 1,
+                  "nextOffset": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Check the request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "message": "Check the request parameters."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "missing_key",
+                        "invalid_key"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "missing_key",
+                  "message": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "unknown_game"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "not_found",
+                  "message": "No matching record."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Wait before trying again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "daily_limit"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "message": "Wait before trying again."
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds until the next available call."
+              }
+            }
+          },
+          "503": {
+            "description": "Data unavailable. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unavailable"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "unavailable",
+                  "message": "Data unavailable. Try again later."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/{game}/pull-odds": {
+      "get": {
+        "operationId": "pull_odds",
+        "summary": "Chance of one featured character, from 0 to 1",
+        "parameters": [
+          {
+            "name": "game",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Game ID from GET /v1/games"
+            },
+            "required": true
+          },
+          {
+            "name": "pulls",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9999
+            },
+            "required": true
+          },
+          {
+            "name": "pity",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "required": false
+          },
+          {
+            "name": "guaranteed",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chance of one featured character, from 0 to 1",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "schema": {
+                          "type": "integer",
+                          "const": 1
+                        },
+                        "source": {
+                          "type": "string",
+                          "format": "uri",
+                          "pattern": "^https://kaption[.]one/",
+                          "description": "Visible credit link. Prefer the item source where present."
+                        },
+                        "pulls": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "pity": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "guaranteed": {
+                          "type": "boolean"
+                        },
+                        "chance": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "schema",
+                        "source",
+                        "pulls",
+                        "pity",
+                        "guaranteed",
+                        "chance"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "schema": {
+                          "type": "integer",
+                          "const": 1
+                        },
+                        "source": {
+                          "type": "string",
+                          "format": "uri",
+                          "pattern": "^https://kaption[.]one/",
+                          "description": "Visible credit link. Prefer the item source where present."
+                        },
+                        "items": {
+                          "type": "array",
+                          "maxItems": 0
+                        },
+                        "total": {
+                          "const": 0
+                        },
+                        "nextOffset": {
+                          "type": "null"
+                        }
+                      },
+                      "required": [
+                        "schema",
+                        "source",
+                        "items",
+                        "total",
+                        "nextOffset"
+                      ]
+                    }
+                  ]
+                },
+                "example": {
+                  "schema": 1,
+                  "pulls": 1,
+                  "pity": 89,
+                  "guaranteed": true,
+                  "chance": 1,
+                  "source": "https://kaption.one/tools/pull-calculator/genshin-impact/"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Check the request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "message": "Check the request parameters."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "missing_key",
+                        "invalid_key"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "missing_key",
+                  "message": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "unknown_game"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "not_found",
+                  "message": "No matching record."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Wait before trying again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "daily_limit"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "message": "Wait before trying again."
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds until the next available call."
+              }
+            }
+          },
+          "503": {
+            "description": "Data unavailable. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unavailable"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "unavailable",
+                  "message": "Data unavailable. Try again later."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/polish-games": {
+      "get": {
+        "operationId": "polish_games",
+        "summary": "Official Polish support and available fan translations",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Official Polish support and available fan translations",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schema": {
+                      "type": "integer",
+                      "const": 1
+                    },
+                    "source": {
+                      "type": "string",
+                      "format": "uri",
+                      "pattern": "^https://kaption[.]one/",
+                      "description": "Visible credit link. Prefer the item source where present."
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "official": {
+                            "type": "object",
+                            "properties": {
+                              "interface": {
+                                "type": "boolean"
+                              },
+                              "subtitles": {
+                                "type": "boolean"
+                              },
+                              "audio": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "interface",
+                              "subtitles",
+                              "audio"
+                            ]
+                          },
+                          "fan": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "source": {
+                            "type": "string",
+                            "format": "uri",
+                            "pattern": "^https://kaption[.]one/",
+                            "description": "Visible credit link. Prefer the item source where present."
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "official",
+                          "fan",
+                          "source"
+                        ]
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "nextOffset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "schema",
+                    "source",
+                    "items",
+                    "total",
+                    "nextOffset"
+                  ]
+                },
+                "example": {
+                  "schema": 1,
+                  "source": "https://kaption.one/polish-in-games/genshin-impact/",
+                  "items": [
+                    {
+                      "name": "Genshin Impact",
+                      "official": {
+                        "interface": false,
+                        "audio": false,
+                        "subtitles": false
+                      },
+                      "fan": [],
+                      "source": "https://kaption.one/polish-in-games/genshin-impact/"
+                    }
+                  ],
+                  "total": 1,
+                  "nextOffset": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Check the request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "message": "Check the request parameters."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "missing_key",
+                        "invalid_key"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "missing_key",
+                  "message": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "unknown_game"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "not_found",
+                  "message": "No matching record."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Wait before trying again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "daily_limit"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "message": "Wait before trying again."
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds until the next available call."
+              }
+            }
+          },
+          "503": {
+            "description": "Data unavailable. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unavailable"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "unavailable",
+                  "message": "Data unavailable. Try again later."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/releases": {
+      "get": {
+        "operationId": "releases",
+        "summary": "Game version release days",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Game version release days",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schema": {
+                      "type": "integer",
+                      "const": 1
+                    },
+                    "source": {
+                      "type": "string",
+                      "format": "uri",
+                      "pattern": "^https://kaption[.]one/",
+                      "description": "Visible credit link. Prefer the item source where present."
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "game": {
+                            "type": "string",
+                            "description": "Game ID from GET /v1/games"
+                          },
+                          "version": {
+                            "type": "string"
+                          },
+                          "day": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "source": {
+                            "type": "string",
+                            "format": "uri",
+                            "pattern": "^https://kaption[.]one/",
+                            "description": "Visible credit link. Prefer the item source where present."
+                          }
+                        },
+                        "required": [
+                          "game",
+                          "version",
+                          "day",
+                          "source"
+                        ]
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "nextOffset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "schema",
+                    "source",
+                    "items",
+                    "total",
+                    "nextOffset"
+                  ]
+                },
+                "example": {
+                  "schema": 1,
+                  "source": "https://kaption.one/updates/genshin-impact/",
+                  "items": [
+                    {
+                      "game": "genshin",
+                      "version": "7.3",
+                      "day": "2026-12-16",
+                      "source": "https://kaption.one/updates/genshin-impact/"
+                    }
+                  ],
+                  "total": 1,
+                  "nextOffset": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Check the request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "message": "Check the request parameters."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "missing_key",
+                        "invalid_key"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "missing_key",
+                  "message": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "unknown_game"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "not_found",
+                  "message": "No matching record."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Wait before trying again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "daily_limit"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "message": "Wait before trying again."
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds until the next available call."
+              }
+            }
+          },
+          "503": {
+            "description": "Data unavailable. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unavailable"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "unavailable",
+                  "message": "Data unavailable. Try again later."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/search": {
+      "get": {
+        "operationId": "search",
+        "summary": "Search Kaption pages",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": true
+          },
+          {
+            "name": "game",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Game ID from GET /v1/games"
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search Kaption pages",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schema": {
+                      "type": "integer",
+                      "const": 1
+                    },
+                    "source": {
+                      "type": "string",
+                      "format": "uri",
+                      "pattern": "^https://kaption[.]one/",
+                      "description": "Visible credit link. Prefer the item source where present."
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string"
+                          },
+                          "game": {
+                            "type": "string",
+                            "description": "Game ID from GET /v1/games"
+                          },
+                          "line": {
+                            "type": "string"
+                          },
+                          "source": {
+                            "type": "string",
+                            "format": "uri",
+                            "pattern": "^https://kaption[.]one/",
+                            "description": "Visible credit link. Prefer the item source where present."
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "game",
+                          "line",
+                          "source"
+                        ]
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "nextOffset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "schema",
+                    "source",
+                    "items",
+                    "total",
+                    "nextOffset"
+                  ]
+                },
+                "example": {
+                  "schema": 1,
+                  "source": "https://kaption.one/characters/genshin-impact/kamisato-ayaka/",
+                  "items": [
+                    {
+                      "title": "Kamisato Ayaka",
+                      "game": "genshin",
+                      "line": "Genshin Impact · characters",
+                      "source": "https://kaption.one/characters/genshin-impact/kamisato-ayaka/"
+                    }
+                  ],
+                  "total": 1,
+                  "nextOffset": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Check the request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "message": "Check the request parameters."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "missing_key",
+                        "invalid_key"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "missing_key",
+                  "message": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "unknown_game"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "not_found",
+                  "message": "No matching record."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Wait before trying again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "daily_limit"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "message": "Wait before trying again."
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds until the next available call."
+              }
+            }
+          },
+          "503": {
+            "description": "Data unavailable. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unavailable"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "unavailable",
+                  "message": "Data unavailable. Try again later."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "operationId": "me",
+        "summary": "Your API plan and usage",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Your API plan and usage",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schema": {
+                      "type": "integer",
+                      "const": 1
+                    },
+                    "source": {
+                      "type": "string",
+                      "format": "uri",
+                      "pattern": "^https://kaption[.]one/",
+                      "description": "Visible credit link. Prefer the item source where present."
+                    },
+                    "plan": {
+                      "type": "string"
+                    },
+                    "minuteLimit": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "dailyLimit": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "today": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "schema",
+                    "source",
+                    "plan",
+                    "minuteLimit",
+                    "dailyLimit",
+                    "today"
+                  ]
+                },
+                "example": {
+                  "schema": 1,
+                  "plan": "free",
+                  "minuteLimit": 60,
+                  "dailyLimit": 5000,
+                  "today": 1,
+                  "source": "https://kaption.one/developers/keys/"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Check the request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "message": "Check the request parameters."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "missing_key",
+                        "invalid_key"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "missing_key",
+                  "message": "Make a free key at https://kaption.one/developers/keys/ and send it as Authorization: Bearer <key>."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "unknown_game"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "not_found",
+                  "message": "No matching record."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Wait before trying again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "daily_limit"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "message": "Wait before trying again."
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Account limits per minute and UTC day."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining calls and seconds until reset."
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds until the next available call."
+              }
+            }
+          },
+          "503": {
+            "description": "Data unavailable. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unavailable"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "error": "unavailable",
+                  "message": "Data unavailable. Try again later."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

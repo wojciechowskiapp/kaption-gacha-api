@@ -1,0 +1,25 @@
+# The reference and the OpenAPI file are made by the website. Once a week this copies them here.
+name: Docs
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * 1"
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          curl -fsS https://kaption.one/developers/kaption-api.md -o docs/reference.md
+          curl -fsS https://api.kaption.one/v1/openapi.json | python3 -c "import json, sys; print(json.dumps(json.load(sys.stdin), ensure_ascii=False, indent=2))" > openapi.json
+          test "$(head -c 13 docs/reference.md)" = "# Kaption API"
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs openapi.json
+          git diff --cached --quiet || { git commit -m "Update the reference from kaption.one"; git push; }

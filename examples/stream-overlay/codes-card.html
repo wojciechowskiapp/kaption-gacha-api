@@ -1,0 +1,74 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Redeem codes</title>
+<style>
+  @font-face { font-family: Archivo; src: url(https://kaption.one/fonts/archivo-latin.woff2); font-weight: 100 900; }
+  @font-face { font-family: Archivo; src: url(https://kaption.one/fonts/archivo-latin-ext.woff2); font-weight: 100 900; unicode-range: U+0100-02AF; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 800px; padding: 10px; font-family: Archivo, "Segoe UI", system-ui, sans-serif; color: #fff; }
+  .card { position: relative; height: 230px; padding: 22px 30px; overflow: hidden; border-radius: 26px; background: #0a0e19f5; animation: open 1s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .card[hidden] { display: none; }
+  .top { display: flex; justify-content: space-between; font-size: 18px; font-weight: 600; color: #b9c2d6; }
+  .top :first-child { color: var(--game); }
+  #code { display: flex; margin-top: 18px; font-size: var(--size, 76px); line-height: 1; font-weight: 900; letter-spacing: -.02em; }
+  #code span { animation: drop .6s cubic-bezier(.2, 1.4, .4, 1) backwards; animation-delay: calc(var(--n) * 45ms); }
+  #gift { margin-top: 18px; font-size: 22px; font-weight: 600; color: #dfe5f2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #wait { position: absolute; inset: auto 0 0; height: 7px; background: var(--game); box-shadow: 0 0 22px 2px var(--game); transform-origin: 0 0; animation: wait 10s linear; }
+  #page { position: absolute; right: 30px; bottom: 22px; font-size: 18px; font-weight: 600; color: #b9c2d6; }
+  @keyframes open { from { clip-path: inset(0 100% 0 0 round 26px); } }
+  @keyframes drop { from { opacity: 0; transform: translateY(-70px) rotate(-12deg); } }
+  @keyframes wait { from { transform: scaleX(0); } }
+</style>
+<div class="card" id="card" hidden>
+  <div class="top"><span id="title"></span><span>kaption.one</span></div>
+  <div id="code"></div>
+  <div id="gift"></div>
+  <div id="page"></div>
+  <div id="wait"></div>
+</div>
+<script>
+  // Your key: https://kaption.one/developers/keys/
+  const KEY = "kpt_your_key";
+  const GAME = "genshin"; // genshin, starrail, zzz, wuwa, endfield
+  const GAMES = {
+    genshin: ["Genshin Impact", "#ffc65c"], starrail: ["Honkai: Star Rail", "#7fe0f2"], zzz: ["Zenless Zone Zero", "#ff9040"],
+    wuwa: ["Wuthering Waves", "#45dccb"], endfield: ["Arknights: Endfield", "#ffe920"],
+  };
+
+  const $ = id => document.getElementById(id);
+  const ask = path => fetch("https://api.kaption.one/v1/" + path, {
+    headers: { Authorization: "Bearer " + KEY },
+  }).then(r => r.ok ? r.json() : null).catch(() => null);
+  let codes = [], shown = 0;
+  document.body.style.setProperty("--game", GAMES[GAME][1]);
+  $("title").textContent = GAMES[GAME][0] + " codes";
+
+  async function load() {
+    const answer = await ask(GAME + "/codes");
+    if (!answer) return; // keep what is on screen
+    const first = !codes.length;
+    codes = answer.items;
+    if (first) show();
+  }
+
+  function show() {
+    const live = codes.filter(c => !c.expiresAt || Date.parse(c.expiresAt) > Date.now());
+    $("card").hidden = !live.length;
+    if (!live.length) return;
+    const now = shown++ % live.length;
+    const { code, rewards } = live[now];
+    $("code").style.setProperty("--size", Math.min(76, 1050 / code.length) + "px");
+    $("code").replaceChildren(...[...code].map((letter, n) => {
+      const box = Object.assign(document.createElement("span"), { textContent: letter });
+      box.style.setProperty("--n", n);
+      return box;
+    }));
+    $("gift").textContent = rewards.slice(0, 3).map(r => r.count + " × " + r.name).join("   ");
+    $("page").textContent = live.length > 1 ? now + 1 + " / " + live.length : "";
+    $("wait").replaceWith($("wait").cloneNode());
+  }
+
+  load();
+  setInterval(load, 300000); // ask again every 5 minutes
+  setInterval(show, 10000);
+</script>

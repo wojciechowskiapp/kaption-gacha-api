@@ -1,0 +1,54 @@
+# Kaption API: dane z gier Genshin Impact, Star Rail, ZZZ, WuWa i Endfield
+
+Banery, kody, buildy postaci, tier listy, sezony endgame i szanse na losowaniach jako JSON. Za darmo z kontem [Kaption](https://kaption.one/pl/).
+
+[Weź klucz](https://kaption.one/pl/dla-programistow/klucze/) · [Dokumentacja po polsku](https://kaption.one/pl/dla-programistow/api/) · [OpenAPI 3.1](./openapi.json) · [English](./README.md)
+
+<p>
+  <img src="https://kaption.one/og/bot/banners-genshin.jpg" width="49%" alt="Obecne banery w Genshin Impact z datą końca">
+  <img src="https://kaption.one/og/bot/endgame-starrail.jpg" width="49%" alt="Obecne sezony endgame w Honkai: Star Rail">
+</p>
+
+## Pierwsze zapytanie
+
+```bash
+curl https://api.kaption.one/v1/genshin/codes -H "Authorization: Bearer $KAPTION_KEY"
+```
+
+W miejsce `genshin` wpisz `starrail`, `zzz`, `wuwa` albo `endfield`.
+
+| Zapytanie | Co dostajesz |
+|---|---|
+| `/v1/{game}/codes` | Działające kody, nagrody i datę końca |
+| `/v1/{game}/calendar` | Banery, eventy, wersje i resety endgame, teraz i następne |
+| `/v1/{game}/characters` | Postacie z żywiołem, bronią, rzadkością i obrazkami |
+| `/v1/{game}/characters/{slug}` | Build jednej postaci: bronie, zestawy, statystyki, talenty, drużyny |
+| `/v1/{game}/tiers` | Nasze oceny według roli, każda z uzasadnieniem |
+| `/v1/{game}/banners` | Kiedy postać ostatnio miała baner |
+| `/v1/{game}/endgame` | Obecny sezon każdego trybu endgame |
+| `/v1/{game}/pull-odds` | Szansę przy Twoich losowaniach i pity |
+| `/v1/{game}/quests` | Poradniki do questów |
+| `/v1/{game}/updates` | Newsy i zmiany w wersjach |
+| `/v1/releases` | Kiedy wyjdą następne wersje |
+| `/v1/polish-games` | Czy gra ma język polski albo spolszczenie |
+| `/v1/search` | Wszystko, co jest na Kaption |
+
+## Gotowce
+
+| Przykład | Co robi | Poradnik |
+|---|---|---|
+| [Bot na Discorda](./examples/discord-bot) | `/codes` i `/banner` na Twoim serwerze | [Krok po kroku](https://kaption.one/pl/dla-programistow/bot-discord/) |
+| [Nakładka na stream](./examples/stream-overlay) | Kody, banery, build albo ekran „zaraz zaczynamy” w OBS | [Krok po kroku](https://kaption.one/pl/dla-programistow/nakladka-obs/) |
+| [Kalendarz](./examples/calendar) | Banery i wersje w Kalendarzu Google, Apple albo Outlook | [Krok po kroku](https://kaption.one/pl/dla-programistow/kalendarz-banerow-python/) |
+| [Widget na iPhone'a](./examples/iphone-widget) | Baner, który kończy się najszybciej, na ekranie początkowym | [Krok po kroku](https://kaption.one/pl/dla-programistow/widzet-iphone/) |
+
+Wolisz zapytać Claude, Codex albo ChatGPT? Podłącz [serwer MCP](https://github.com/wojciechowskiapp/kaption-mcp).
+
+## Zasady
+
+- 60 zapytań na minutę i 5000 dziennie na konto. Po przekroczeniu dostajesz HTTP 429 z `Retry-After`.
+- Pokaż, skąd są dane: link z pola `source` albo napis „Dane: kaption.one”.
+- Nie wrzucaj klucza do publicznego kodu.
+- Obrazki postaci należą do wydawców gier. Trzymaj się ich zasad dla projektów fanowskich.
+
+Coś nie działa? [Zgłoś to tutaj](https://github.com/wojciechowskiapp/kaption-api/issues) albo napisz na [Discordzie](https://discord.gg/zUAbXEZktw).

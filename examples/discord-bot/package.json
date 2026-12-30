@@ -1,0 +1,8 @@
+{
+  "name": "kaption-discord-bot",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node --env-file=kaption.env bot.js" },
+  "engines": { "node": ">=24" },
+  "dependencies": { "discord.js": "^14.29.0" }
+}
