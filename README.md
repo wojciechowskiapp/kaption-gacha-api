@@ -1,4 +1,4 @@
-# Genshin Impact API and MCP server
+# Kaption Gacha API: Genshin Impact, Star Rail, ZZZ, WuWa and Endfield
 
 Redeem codes, banners, character builds, tier lists, endgame seasons and pull odds as JSON, for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves and Arknights: Endfield. Free with a [Kaption](https://kaption.one) account. Unofficial and made by fans.
 
@@ -71,7 +71,7 @@ claude mcp add --transport http kaption https://api.kaption.one/mcp
 codex mcp add kaption --url https://api.kaption.one/mcp
 ```
 
-Its source, the tools and the plugins: [kaption-mcp](https://github.com/wojciechowskiapp/kaption-mcp).
+Its source, the tools and the plugins: [kaption-gacha-mcp](https://github.com/wojciechowskiapp/kaption-gacha-mcp).
 
 ## Rules
 
@@ -81,7 +81,7 @@ Its source, the tools and the plugins: [kaption-mcp](https://github.com/wojciech
 - Fields are only ever added in v1. Removing one means v2 and six months of notice.
 - The pictures of characters belong to the games' publishers. Follow their rules for fan projects.
 
-Something is wrong or missing? [Open an issue](https://github.com/wojciechowskiapp/genshin-impact-api/issues) or write on [Discord](https://discord.gg/zUAbXEZktw).
+Something is wrong or missing? [Open an issue](https://github.com/wojciechowskiapp/kaption-gacha-api/issues) or write on [Discord](https://discord.gg/zUAbXEZktw).
 
 ## Licence
 
