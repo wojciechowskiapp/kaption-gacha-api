@@ -7,6 +7,8 @@ Kody, banery, buildy postaci, tier listy, sezony endgame i szanse na losowaniach
 <p>
   <img src="https://kaption.one/og/bot/banners-genshin.jpg" width="49%" alt="Obecne banery w Genshin Impact z datą końca">
   <img src="https://kaption.one/og/bot/endgame-starrail.jpg" width="49%" alt="Obecne sezony endgame w Honkai: Star Rail">
+  <img src="https://kaption.one/og/bot/tiers-zzz.jpg" width="49%" alt="Tier lista Zenless Zone Zero">
+  <img src="https://kaption.one/og/bot/banners-wuwa.jpg" width="49%" alt="Obecne banery w Wuthering Waves z datą końca">
 </p>
 
 ## Pierwsze zapytanie
@@ -15,7 +17,7 @@ Kody, banery, buildy postaci, tier listy, sezony endgame i szanse na losowaniach
 curl https://api.kaption.one/v1/genshin/codes -H "Authorization: Bearer $KAPTION_KEY"
 ```
 
-W miejsce `genshin` wpisz `starrail`, `zzz`, `wuwa` albo `endfield`.
+W miejsce `genshin` wpisz `starrail`, `zzz`, `wuwa` albo `endfield`. Kody, kalendarz, postacie, buildy, tier listy, sezony endgame i newsy są dla wszystkich pięciu gier. Szanse na losowaniach działają poza Endfield, a dawne banery i poradniki do questów tylko w Genshin.
 
 | Zapytanie | Co dostajesz |
 |---|---|
@@ -43,9 +45,9 @@ W miejsce `genshin` wpisz `starrail`, `zzz`, `wuwa` albo `endfield`.
 | [Kalendarz](./examples/calendar) | Banery i wersje w Kalendarzu Google, Apple albo Outlook | [Krok po kroku](https://kaption.one/pl/dla-programistow/kalendarz-banerow-python/) |
 | [Widget na iPhone'a](./examples/iphone-widget) | Baner, który kończy się najszybciej, na ekranie początkowym | [Krok po kroku](https://kaption.one/pl/dla-programistow/widzet-iphone/) |
 
-## Serwer MCP dla Claude, Codex i ChatGPT
+## Serwer MCP dla Claude, Codex i innych asystentów
 
-Zapytaj „Który baner w Genshin kończy się pierwszy?”, a asystent sprawdzi to w tych samych danych. Adres serwera to `https://api.kaption.one/mcp`, a logujesz się kontem Kaption.
+Zapytaj „Który baner w Star Rail kończy się pierwszy?”, a asystent sprawdzi to w tych samych danych. Adres serwera to `https://api.kaption.one/mcp`, a logujesz się kontem Kaption.
 
 ```bash
 claude mcp add --transport http kaption https://api.kaption.one/mcp

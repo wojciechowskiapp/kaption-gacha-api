@@ -7,6 +7,8 @@ Redeem codes, banners, character builds, tier lists, endgame seasons and pull od
 <p>
   <img src="https://kaption.one/og/bot/banners-genshin.jpg" width="49%" alt="Current Genshin Impact banners with the days they end">
   <img src="https://kaption.one/og/bot/endgame-starrail.jpg" width="49%" alt="Current endgame seasons in Honkai: Star Rail">
+  <img src="https://kaption.one/og/bot/tiers-zzz.jpg" width="49%" alt="Zenless Zone Zero tier list">
+  <img src="https://kaption.one/og/bot/banners-wuwa.jpg" width="49%" alt="Current Wuthering Waves banners with the days they end">
 </p>
 
 These pictures come from the [Kaption Discord bot](https://kaption.one/developers/discord-bot/), which reads the same data.
@@ -36,6 +38,8 @@ curl https://api.kaption.one/v1/genshin/codes -H "Authorization: Bearer $KAPTION
 
 `{game}` is `genshin`, `starrail`, `zzz`, `wuwa` or `endfield`.
 
+Codes, the calendar, characters, builds, tier lists, endgame seasons and news cover all five games. Pull odds cover all but Endfield. Past banners and quest guides are for Genshin Impact only.
+
 | Call | What you get |
 |---|---|
 | `/v1/{game}/codes` | Codes that work now, their rewards and when they expire |
@@ -62,9 +66,9 @@ curl https://api.kaption.one/v1/genshin/codes -H "Authorization: Bearer $KAPTION
 | [Calendar](./examples/calendar) | Banners and versions in Google, Apple or Outlook calendar | [Step by step](https://kaption.one/developers/banner-calendar-python/) |
 | [iPhone widget](./examples/iphone-widget) | The banner that ends first, on your home screen | [Step by step](https://kaption.one/developers/iphone-widget/) |
 
-## MCP server for Claude, Codex and ChatGPT
+## MCP server for Claude, Codex and other assistants
 
-Ask "Which Genshin banner ends first?" and the assistant looks it up in the same data. The server's address is `https://api.kaption.one/mcp` and you sign in with your Kaption account.
+Ask "Which Star Rail banner ends first?" and the assistant looks it up in the same data. The server's address is `https://api.kaption.one/mcp` and you sign in with your Kaption account.
 
 ```bash
 claude mcp add --transport http kaption https://api.kaption.one/mcp
