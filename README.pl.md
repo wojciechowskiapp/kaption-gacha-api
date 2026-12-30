@@ -1,6 +1,6 @@
-# Kaption API: dane z gier Genshin Impact, Star Rail, ZZZ, WuWa i Endfield
+# Genshin Impact API i serwer MCP
 
-Banery, kody, buildy postaci, tier listy, sezony endgame i szanse na losowaniach jako JSON. Za darmo z kontem [Kaption](https://kaption.one/pl/).
+Kody, banery, buildy postaci, tier listy, sezony endgame i szanse na losowaniach jako JSON, z gier Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves i Arknights: Endfield. Za darmo z kontem [Kaption](https://kaption.one/pl/). Projekt fanowski, nieoficjalny.
 
 [Weź klucz](https://kaption.one/pl/dla-programistow/klucze/) · [Dokumentacja po polsku](https://kaption.one/pl/dla-programistow/api/) · [OpenAPI 3.1](./openapi.json) · [English](./README.md)
 
@@ -38,11 +38,21 @@ W miejsce `genshin` wpisz `starrail`, `zzz`, `wuwa` albo `endfield`.
 | Przykład | Co robi | Poradnik |
 |---|---|---|
 | [Bot na Discorda](./examples/discord-bot) | `/codes` i `/banner` na Twoim serwerze | [Krok po kroku](https://kaption.one/pl/dla-programistow/bot-discord/) |
+| [Powiadomienia o kodach](./examples/code-alerts) | Nowe kody same trafiają na kanał Discorda | [Krok po kroku](https://kaption.one/pl/dla-programistow/kody-na-discordzie/) |
 | [Nakładka na stream](./examples/stream-overlay) | Kody, banery, build albo ekran „zaraz zaczynamy” w OBS | [Krok po kroku](https://kaption.one/pl/dla-programistow/nakladka-obs/) |
 | [Kalendarz](./examples/calendar) | Banery i wersje w Kalendarzu Google, Apple albo Outlook | [Krok po kroku](https://kaption.one/pl/dla-programistow/kalendarz-banerow-python/) |
 | [Widget na iPhone'a](./examples/iphone-widget) | Baner, który kończy się najszybciej, na ekranie początkowym | [Krok po kroku](https://kaption.one/pl/dla-programistow/widzet-iphone/) |
 
-Wolisz zapytać Claude, Codex albo ChatGPT? Podłącz [serwer MCP](https://github.com/wojciechowskiapp/kaption-mcp).
+## Serwer MCP dla Claude, Codex i ChatGPT
+
+Zapytaj „Który baner w Genshin kończy się pierwszy?”, a asystent sprawdzi to w tych samych danych. Adres serwera to `https://api.kaption.one/mcp`, a logujesz się kontem Kaption.
+
+```bash
+claude mcp add --transport http kaption https://api.kaption.one/mcp
+codex mcp add kaption --url https://api.kaption.one/mcp
+```
+
+Kod, narzędzia i wtyczki: [kaption-mcp](https://github.com/wojciechowskiapp/kaption-mcp).
 
 ## Zasady
 
@@ -51,4 +61,4 @@ Wolisz zapytać Claude, Codex albo ChatGPT? Podłącz [serwer MCP](https://githu
 - Nie wrzucaj klucza do publicznego kodu.
 - Obrazki postaci należą do wydawców gier. Trzymaj się ich zasad dla projektów fanowskich.
 
-Coś nie działa? [Zgłoś to tutaj](https://github.com/wojciechowskiapp/kaption-api/issues) albo napisz na [Discordzie](https://discord.gg/zUAbXEZktw).
+Coś nie działa? [Zgłoś to tutaj](https://github.com/wojciechowskiapp/genshin-impact-api/issues) albo napisz na [Discordzie](https://discord.gg/zUAbXEZktw).

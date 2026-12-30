@@ -16,5 +16,6 @@ jobs:
         with:
           persist-credentials: false
       - run: node --check examples/discord-bot/bot.js
+      - run: node --check examples/code-alerts/alerts.mjs
       - run: python3 -m py_compile examples/calendar/banner_calendar.py
       - run: python3 -m json.tool openapi.json > /dev/null
