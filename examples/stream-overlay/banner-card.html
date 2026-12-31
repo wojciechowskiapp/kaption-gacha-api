@@ -55,15 +55,14 @@
   const ask = path => fetch("https://api.kaption.one/v1/" + path, {
     headers: { Authorization: "Bearer " + KEY },
   }).then(r => r.ok ? r.json() : null).catch(() => null);
-  let banners = [], shown = 0, drawn;
+  let calendar = [], banners = [], shown = 0, drawn, expiry;
   document.body.style.setProperty("--game", GAMES[GAME][1]);
   $("title").textContent = GAMES[GAME][0] + " banner";
 
   async function load() {
     const answer = await ask(GAME + "/calendar");
     if (!answer) return; // keep what is on screen
-    const now = Date.now();
-    banners = answer.items.filter(i => i.kind === "banner" && i.name && !(Date.parse(i.startsAt) > now) && Date.parse(i.endsAt) > now);
+    calendar = answer.items;
     show();
   }
 
@@ -78,6 +77,18 @@
   }
 
   function show() {
+    clearTimeout(expiry);
+    const now = Date.now();
+    let next = Infinity;
+    banners = calendar.filter(i => {
+      const end = Date.parse(i.endsAt);
+      if (i.kind !== "banner" || !i.name || !(end > now)) return false;
+      const start = Date.parse(i.startsAt ?? i.startsDay);
+      next = Math.min(next, start > now ? start : end);
+      return !(start > now);
+    });
+    if (next < Infinity) expiry = setTimeout(show, Math.min(next - now, 2147483647));
+    tick();
     const banner = banners[shown % banners.length];
     if (!banner || drawn === banner.name + banner.endsAt) return;
     drawn = banner.name + banner.endsAt;

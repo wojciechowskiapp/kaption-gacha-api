@@ -13,6 +13,7 @@ GAMES = {
     "zzz": "ZZZ",
     "wuwa": "WuWa",
     "endfield": "Endfield",
+    "silverpalace": "Silver Palace",
 }
 # "event" adds events, "reset" adds endgame seasons.
 KINDS = {"banner", "version"}
@@ -44,7 +45,7 @@ def utc(text):
 
 
 def when(row):
-    if row["day"]:  # a version has a day and no hour
+    if row["day"]:  # a version or reset with no announced hour
         day = date.fromisoformat(row["day"])
         return [f"DTSTART;VALUE=DATE:{day:%Y%m%d}", f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}"]
     # A banner that opens with a version has the day of it and no hour.
@@ -79,7 +80,7 @@ def event(game, row, stamp, seen):
         title += " ends"
     # The UID comes from the name, so a moved date changes the event and adds no second one.
     label = f"{game}/{row['kind']}/{name}"
-    if row["kind"] == "reset":  # every season of a mode has the same name
+    if row["kind"] == "reset" and row["startsAt"]:  # every season of a mode has the same name
         label += f"/{row['startsAt']}"
     seen[label] += 1
     uid = uuid5(NAMESPACE_URL, f"{label}/{seen[label]}")

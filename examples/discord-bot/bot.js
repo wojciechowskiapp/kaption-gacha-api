@@ -6,6 +6,8 @@ const games = [
   { name: "Zenless Zone Zero", value: "zzz" },
   { name: "Wuthering Waves", value: "wuwa" },
   { name: "Arknights: Endfield", value: "endfield" },
+  { name: "Silver Palace", value: "silverpalace" },
+  { name: "Neverness to Everness", value: "nte" },
 ];
 const command = (name, description) => new SlashCommandBuilder()
   .setName(name).setDescription(description)

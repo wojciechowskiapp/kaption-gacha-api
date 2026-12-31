@@ -8,6 +8,8 @@ const games = {
   zzz: "Zenless Zone Zero",
   wuwa: "Wuthering Waves",
   endfield: "Arknights: Endfield",
+  silverpalace: "Silver Palace",
+  nte: "Neverness to Everness",
 };
 const webhook = process.env.DISCORD_WEBHOOK;
 const file = "known-codes.json";

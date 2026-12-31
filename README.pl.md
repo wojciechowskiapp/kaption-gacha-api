@@ -1,6 +1,6 @@
-# Kaption Gacha API: Genshin Impact, Star Rail, ZZZ, WuWa i Endfield
+# Kaption Gacha API: Genshin Impact, Star Rail, ZZZ, WuWa, Endfield, Silver Palace i NTE
 
-Kody, banery, buildy postaci, tier listy, sezony endgame i szanse na losowaniach jako JSON, z gier Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves i Arknights: Endfield. Za darmo z kontem [Kaption](https://kaption.one/pl/). Projekt fanowski, nieoficjalny.
+Kody, banery, buildy postaci, tier listy, sezony endgame i szanse na losowaniach jako JSON, z gier Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights: Endfield, Silver Palace i Neverness to Everness. Za darmo z kontem [Kaption](https://kaption.one/pl/). Projekt fanowski, nieoficjalny.
 
 [Weź klucz](https://kaption.one/pl/dla-programistow/klucze/) · [Dokumentacja po polsku](https://kaption.one/pl/dla-programistow/api/) · [OpenAPI 3.1](./openapi.json) · [English](./README.md)
 
@@ -17,7 +17,18 @@ Kody, banery, buildy postaci, tier listy, sezony endgame i szanse na losowaniach
 curl https://api.kaption.one/v1/genshin/codes -H "Authorization: Bearer $KAPTION_KEY"
 ```
 
-W miejsce `genshin` wpisz `starrail`, `zzz`, `wuwa` albo `endfield`. Kody, kalendarz, postacie, buildy, tier listy, sezony endgame i newsy są dla wszystkich pięciu gier. Szanse na losowaniach działają poza Endfield, a dawne banery i poradniki do questów tylko w Genshin.
+W miejsce `genshin` wpisz `starrail`, `zzz`, `wuwa`, `endfield`, `silverpalace` albo `nte`.
+
+| | Genshin | Star Rail | ZZZ | WuWa | Endfield | Silver Palace | NTE |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Kody | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Postacie, buildy, tier lista | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| Sezon endgame | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| Banery, eventy, newsy | ✓ | ✓ | ✓ | ✓ | ✓ | | |
+| Szanse na losowaniach | ✓ | ✓ | ✓ | ✓ | | | |
+| Dawne banery, poradniki do questów | ✓ | | | | | | |
+
+Co ma która gra, podaje też `/v1/games`, więc Twój program może to sprawdzić sam.
 
 | Zapytanie | Co dostajesz |
 |---|---|

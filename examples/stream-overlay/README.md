@@ -5,7 +5,7 @@
 | `codes-card.html` | Codes that work now, one after another |
 | `banner-card.html` | The banner that runs and how long it has left |
 | `build-card.html` | A character's build |
-| `ticker.html` | One line with banners and codes from all five games |
+| `ticker.html` | One line with banners and codes from all seven games |
 | `starting-soon.html` | A full "starting soon" screen |
 
 1. Get a free key at [kaption.one/developers/keys](https://kaption.one/developers/keys/).

@@ -1,12 +1,14 @@
 # Kaption API and MCP
 
-Game data for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights: Endfield: redeem codes, banners and events, character builds, tier lists, banner history, endgame seasons, quests, news and pull odds. Free with a Kaption account.
+Game data for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights: Endfield, Silver Palace, Neverness to Everness. See the feeds in GET /v1/games for each game’s coverage. Free with a Kaption account.
 
 - API: https://api.kaption.one/v1/ (GET, JSON)
 - MCP: https://api.kaption.one/mcp (Streamable HTTP, OAuth or a key)
 - OpenAPI 3.1: https://api.kaption.one/v1/openapi.json
 - Keys: https://kaption.one/developers/keys/
 - Tutorials: https://kaption.one/developers/discord-bot/ and https://kaption.one/developers/stream-overlay/
+- Examples: https://github.com/wojciechowskiapp/kaption-gacha-api
+- Source of the MCP server: https://github.com/wojciechowskiapp/kaption-gacha-mcp
 
 ## Authentication
 
@@ -33,6 +35,8 @@ Never put the key in an address or in code that others can see.
 - `zzz`: Zenless Zone Zero
 - `wuwa`: Wuthering Waves
 - `endfield`: Arknights: Endfield
+- `silverpalace`: Silver Palace
+- `nte`: Neverness to Everness
 
 ## Lists
 
@@ -78,7 +82,7 @@ curl "https://api.kaption.one/v1/genshin/codes" \
 
 `GET /v1/{game}/calendar`
 
-What is on and what comes next: banners, events, versions and endgame resets, told apart by kind. Only dates the publisher has given. If something opens with a version update, startsAt is null and startsDay has the day.
+What is on and what comes next: banners, events, versions and endgame resets, told apart by kind. A reset without a confirmed hour has only a day. If something opens with a version update, startsAt is null and startsDay has the day.
 
 ```bash
 curl "https://api.kaption.one/v1/genshin/calendar" \
@@ -133,7 +137,7 @@ curl "https://api.kaption.one/v1/genshin/calendar" \
 
 `GET /v1/{game}/endgame`
 
-The current season of each endgame mode: its name, its dates and what it favours.
+Current endgame seasons and what they favour. Unknown start and end times are null.
 
 ```bash
 curl "https://api.kaption.one/v1/genshin/endgame" \
@@ -195,7 +199,7 @@ curl "https://api.kaption.one/v1/genshin/updates" \
 
 `GET /v1/{game}/characters`
 
-Every released character with element, weapon or Path, rarity and our ratings. Filters can be combined.
+Filter released characters by element, role or rarity. You can combine filters.
 
 - `q`: Part of the English name
 - `element`: As the game names it, for example Pyro, Ice, Electric…
@@ -240,7 +244,7 @@ curl "https://api.kaption.one/v1/genshin/characters?element=Pyro&limit=5" \
 
 `GET /v1/{game}/characters/{slug}`
 
-Weapons, sets, main stats, stat goals, what to level first and teams, the same as on the character’s page.
+Equipment, stats, skill priority and teams vary by game. For Silver Palace, follow the source link for Motives and Trinkets.
 
 - `slug` (required): From “Find characters”
 
@@ -392,7 +396,7 @@ curl "https://api.kaption.one/v1/genshin/characters/kamisato-ayaka" \
 
 `GET /v1/{game}/tiers`
 
-Our placement for the current version, with the reason in one sentence.
+Our rating for each character, with the game version and a short explanation.
 
 - `role`: One role only. A role name from the results works too, for example main, sub, support
 
@@ -460,7 +464,7 @@ The chance, from 0 to 1, to get the featured character with the pulls you have. 
 
 - `pulls` (required): How many pulls you have
 - `pity`: Pulls since the last top rarity, 0 by default
-- `guaranteed`: You lost the last 50/50, for example true, false
+- `guaranteed`: true when the next top-rarity character is sure to be the featured one because the player lost the last 50/50 and has not used that guarantee yet., for example true, false
 
 ```bash
 curl "https://api.kaption.one/v1/genshin/pull-odds?pulls=80&pity=20" \
@@ -578,7 +582,7 @@ curl "https://api.kaption.one/v1/polish-games?q=silksong" \
 
 `GET /v1/releases`
 
-When each version of the five games came out or will come out.
+Known release dates for past and upcoming game versions.
 
 ```bash
 curl "https://api.kaption.one/v1/releases" \
@@ -606,7 +610,7 @@ curl "https://api.kaption.one/v1/releases" \
 
 `GET /v1/games`
 
-The game IDs for the addresses above, each game’s current version and what we have for it.
+Game IDs, current versions when known and the available feeds. Check feeds before asking for a build or a date.
 
 ```bash
 curl "https://api.kaption.one/v1/games" \
@@ -633,7 +637,7 @@ curl "https://api.kaption.one/v1/games" \
       ]
     }
   ],
-  "total": 5,
+  "total": 7,
   "nextOffset": 1
 }
 ```
@@ -681,12 +685,20 @@ The button opens Claude with the address filled in. Confirm it and sign in to Ka
 https://api.kaption.one/mcp
 ```
 
+### ChatGPT
+
+Open Plugins, press Add and choose the custom MCP server. Paste the address, accept the notice, create the plugin and sign in to Kaption. In a new chat type @Kaption and ask.
+
+```text
+https://api.kaption.one/mcp
+```
+
 ### Claude Code
 
 The plugin adds the server and teaches Claude which tool answers which question. Then type /mcp and sign in with your Kaption account.
 
 ```bash
-claude plugin marketplace add wojciechowskiapp/kaption-mcp
+claude plugin marketplace add wojciechowskiapp/kaption-gacha-mcp
 claude plugin install kaption@kaption
 ```
 
@@ -730,14 +742,14 @@ The button opens Cursor and asks whether to add the server. By hand: save this a
 
 ### Tools
 
-- `whats_on`: “Which Star Rail banner ends first?”
+- `get_schedule`: “Which Star Rail banner ends first?”
 - `get_codes`: “Which Genshin codes work now, and until when?”
 - `find_characters`: “Which 4-star Hydro supports are there?”
 - `get_character`: “What should I level first on Mavuika?”
-- `tier_list`: “Who are the best supports in ZZZ now?”
-- `banner_history`: “How long since Hu Tao’s last banner?”
-- `pull_odds`: “I have 80 pulls and 20 pity. What are my chances?”
-- `endgame`: “What does this Stygian Onslaught favour?”
+- `get_tier_list`: “Who are the best supports in ZZZ now?”
+- `get_banner_history`: “How long since Hu Tao’s last banner?”
+- `calculate_pull_odds`: “I have 80 pulls and 20 pity. What are my chances?”
+- `get_endgame`: “What does this Stygian Onslaught favour?”
 - `find_quests`: “Find the guide for this quest.”
-- `polish_games`: “Is Silksong available in Polish?”
-- `search_kaption`: “Where is the safe code in Silver Palace?”
+- `find_polish_games`: “Is Silksong available in Polish?”
+- `search_guides`: “Where is the safe code in Silver Palace?”

@@ -1,6 +1,6 @@
-# Kaption Gacha API: Genshin Impact, Star Rail, ZZZ, WuWa and Endfield
+# Kaption Gacha API: Genshin Impact, Star Rail, ZZZ, WuWa, Endfield, Silver Palace and NTE
 
-Redeem codes, banners, character builds, tier lists, endgame seasons and pull odds as JSON, for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves and Arknights: Endfield. Free with a [Kaption](https://kaption.one) account. Unofficial and made by fans.
+Redeem codes, banners, character builds, tier lists, endgame seasons and pull odds as JSON, for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights: Endfield, Silver Palace and Neverness to Everness. Free with a [Kaption](https://kaption.one) account. Unofficial and made by fans.
 
 [Get a key](https://kaption.one/developers/keys/) · [Reference](./docs/reference.md) · [OpenAPI 3.1](./openapi.json) · [Try it on the site](https://kaption.one/developers/api/) · [Po polsku](./README.pl.md)
 
@@ -36,9 +36,18 @@ curl https://api.kaption.one/v1/genshin/codes -H "Authorization: Bearer $KAPTION
 
 ## What you can ask for
 
-`{game}` is `genshin`, `starrail`, `zzz`, `wuwa` or `endfield`.
+`{game}` is `genshin`, `starrail`, `zzz`, `wuwa`, `endfield`, `silverpalace` or `nte`.
 
-Codes, the calendar, characters, builds, tier lists, endgame seasons and news cover all five games. Pull odds cover all but Endfield. Past banners and quest guides are for Genshin Impact only.
+| | Genshin | Star Rail | ZZZ | WuWa | Endfield | Silver Palace | NTE |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Redeem codes | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Characters, builds, tier list | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| Endgame season | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| Banners, events, news | ✓ | ✓ | ✓ | ✓ | ✓ | | |
+| Pull odds | ✓ | ✓ | ✓ | ✓ | | | |
+| Past banners, quest guides | ✓ | | | | | | |
+
+`/v1/games` lists the feeds of each game, so your program can check them itself.
 
 | Call | What you get |
 |---|---|

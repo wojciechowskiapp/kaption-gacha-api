@@ -29,46 +29,58 @@
 <script>
   // Your key: https://kaption.one/developers/keys/
   const KEY = "kpt_your_key";
-  const GAME = "genshin"; // genshin, starrail, zzz, wuwa, endfield
+  const GAME = "genshin"; // genshin, starrail, zzz, wuwa, endfield, silverpalace, nte
   const GAMES = {
     genshin: ["Genshin Impact", "#ffc65c"], starrail: ["Honkai: Star Rail", "#7fe0f2"], zzz: ["Zenless Zone Zero", "#ff9040"],
     wuwa: ["Wuthering Waves", "#45dccb"], endfield: ["Arknights: Endfield", "#ffe920"],
+    silverpalace: ["Silver Palace", "#99dacf"], nte: ["Neverness to Everness", "#f8c7a4"],
   };
 
   const $ = id => document.getElementById(id);
   const ask = path => fetch("https://api.kaption.one/v1/" + path, {
     headers: { Authorization: "Bearer " + KEY },
   }).then(r => r.ok ? r.json() : null).catch(() => null);
-  let codes = [], shown = 0;
+  let codes = [], shown = 0, current, until, rotation;
   document.body.style.setProperty("--game", GAMES[GAME][1]);
   $("title").textContent = GAMES[GAME][0] + " codes";
 
   async function load() {
     const answer = await ask(GAME + "/codes");
     if (!answer) return; // keep what is on screen
-    const first = !codes.length;
     codes = answer.items;
-    if (first) show();
+    show(true);
   }
 
-  function show() {
-    const live = codes.filter(c => !c.expiresAt || Date.parse(c.expiresAt) > Date.now());
-    $("card").hidden = !live.length;
-    if (!live.length) return;
-    const now = shown++ % live.length;
-    const { code, rewards } = live[now];
+  function show(refresh = false) {
+    clearTimeout(rotation);
+    const time = Date.now();
+    codes = codes.filter(c => !c.expiresAt || Date.parse(c.expiresAt) > time);
+    $("card").hidden = !codes.length;
+    if (!codes.length) {
+      current = undefined;
+      shown = 0;
+      return;
+    }
+    const index = codes.findIndex(c => c.code === current);
+    const keep = refresh && index >= 0 && time < until;
+    if (index >= 0) shown = keep ? index : index + 1;
+    shown %= codes.length;
+    const { code, rewards, expiresAt } = codes[shown];
+    if (!keep) until = time + 10000;
+    rotation = setTimeout(show, Math.min(until, expiresAt ? Date.parse(expiresAt) : Infinity) - time);
+    $("gift").textContent = rewards.slice(0, 3).map(r => r.count + " × " + r.name).join("   ");
+    $("page").textContent = codes.length > 1 ? shown + 1 + " / " + codes.length : "";
+    if (keep) return;
+    current = code;
     $("code").style.setProperty("--size", Math.min(76, 1050 / code.length) + "px");
     $("code").replaceChildren(...[...code].map((letter, n) => {
       const box = Object.assign(document.createElement("span"), { textContent: letter });
       box.style.setProperty("--n", n);
       return box;
     }));
-    $("gift").textContent = rewards.slice(0, 3).map(r => r.count + " × " + r.name).join("   ");
-    $("page").textContent = live.length > 1 ? now + 1 + " / " + live.length : "";
     $("wait").replaceWith($("wait").cloneNode());
   }
 
   load();
   setInterval(load, 300000); // ask again every 5 minutes
-  setInterval(show, 10000);
 </script>

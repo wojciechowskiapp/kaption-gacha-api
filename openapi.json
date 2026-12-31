@@ -3,7 +3,7 @@
   "info": {
     "title": "Kaption API",
     "version": "1.0.0",
-    "description": "Free with a visible source link. Lists show one example item or an empty result. Data and counts change. Ignore new fields. No v1 fields are removed or renamed. Removals require v2 and six months of notice in the changelog."
+    "description": "Free with a visible source link. Check /v1/games for available feeds. Ignore new fields. Removals require v2 and six months of notice."
   },
   "servers": [
     {
@@ -36,6 +36,7 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "How many rows to return.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -47,6 +48,7 @@
           {
             "name": "offset",
             "in": "query",
+            "description": "Rows to skip. Send nextOffset from the last answer to read on.",
             "schema": {
               "type": "integer",
               "minimum": 0,
@@ -166,7 +168,7 @@
                       ]
                     }
                   ],
-                  "total": 5,
+                  "total": 7,
                   "nextOffset": 1
                 }
               }
@@ -352,6 +354,7 @@
           {
             "name": "game",
             "in": "path",
+            "description": "Game ID from GET /v1/games, for example genshin.",
             "schema": {
               "type": "string",
               "description": "Game ID from GET /v1/games"
@@ -361,6 +364,7 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "How many rows to return.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -372,6 +376,7 @@
           {
             "name": "offset",
             "in": "query",
+            "description": "Rows to skip. Send nextOffset from the last answer to read on.",
             "schema": {
               "type": "integer",
               "minimum": 0,
@@ -690,6 +695,7 @@
           {
             "name": "game",
             "in": "path",
+            "description": "Game ID from GET /v1/games, for example genshin.",
             "schema": {
               "type": "string",
               "description": "Game ID from GET /v1/games"
@@ -699,6 +705,7 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "How many rows to return.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -710,6 +717,7 @@
           {
             "name": "offset",
             "in": "query",
+            "description": "Rows to skip. Send nextOffset from the last answer to read on.",
             "schema": {
               "type": "integer",
               "minimum": 0,
@@ -1132,6 +1140,7 @@
           {
             "name": "game",
             "in": "path",
+            "description": "Game ID from GET /v1/games, for example genshin.",
             "schema": {
               "type": "string",
               "description": "Game ID from GET /v1/games"
@@ -1141,6 +1150,7 @@
           {
             "name": "q",
             "in": "query",
+            "description": "Words to look for in the English name or title.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -1151,6 +1161,7 @@
           {
             "name": "element",
             "in": "query",
+            "description": "Element as the game names it, for example Pyro, Ice or Electric.",
             "schema": {
               "type": "string"
             },
@@ -1159,6 +1170,7 @@
           {
             "name": "role",
             "in": "query",
+            "description": "main, sub, support, or a role name from the results.",
             "schema": {
               "type": "string"
             },
@@ -1167,6 +1179,7 @@
           {
             "name": "rarity",
             "in": "query",
+            "description": "Stars (5 or 4), or the rank letter in Zenless Zone Zero (S or A).",
             "schema": {
               "type": "string"
             },
@@ -1175,6 +1188,7 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "How many rows to return.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -1186,6 +1200,7 @@
           {
             "name": "offset",
             "in": "query",
+            "description": "Rows to skip. Send nextOffset from the last answer to read on.",
             "schema": {
               "type": "integer",
               "minimum": 0,
@@ -1571,6 +1586,7 @@
           {
             "name": "game",
             "in": "path",
+            "description": "Game ID from GET /v1/games, for example genshin.",
             "schema": {
               "type": "string",
               "description": "Game ID from GET /v1/games"
@@ -1580,6 +1596,7 @@
           {
             "name": "slug",
             "in": "path",
+            "description": "A character's slug from GET /v1/{game}/characters, for example kamisato-ayaka.",
             "schema": {
               "type": "string"
             },
@@ -2144,6 +2161,7 @@
           {
             "name": "game",
             "in": "path",
+            "description": "Game ID from GET /v1/games, for example genshin.",
             "schema": {
               "type": "string",
               "description": "Game ID from GET /v1/games"
@@ -2153,6 +2171,7 @@
           {
             "name": "role",
             "in": "query",
+            "description": "main, sub, support, or a role name from the results.",
             "schema": {
               "type": "string"
             },
@@ -2161,6 +2180,7 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "How many rows to return.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -2172,6 +2192,7 @@
           {
             "name": "offset",
             "in": "query",
+            "description": "Rows to skip. Send nextOffset from the last answer to read on.",
             "schema": {
               "type": "integer",
               "minimum": 0,
@@ -2473,6 +2494,7 @@
           {
             "name": "game",
             "in": "path",
+            "description": "Game ID from GET /v1/games, for example genshin.",
             "schema": {
               "type": "string",
               "description": "Game ID from GET /v1/games"
@@ -2482,6 +2504,7 @@
           {
             "name": "character",
             "in": "query",
+            "description": "One character by English name or slug.",
             "schema": {
               "type": "string"
             },
@@ -2490,6 +2513,7 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "How many rows to return.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -2501,6 +2525,7 @@
           {
             "name": "offset",
             "in": "query",
+            "description": "Rows to skip. Send nextOffset from the last answer to read on.",
             "schema": {
               "type": "integer",
               "minimum": 0,
@@ -2795,6 +2820,7 @@
           {
             "name": "game",
             "in": "path",
+            "description": "Game ID from GET /v1/games, for example genshin.",
             "schema": {
               "type": "string",
               "description": "Game ID from GET /v1/games"
@@ -2804,6 +2830,7 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "How many rows to return.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -2815,6 +2842,7 @@
           {
             "name": "offset",
             "in": "query",
+            "description": "Rows to skip. Send nextOffset from the last answer to read on.",
             "schema": {
               "type": "integer",
               "minimum": 0,
@@ -2867,8 +2895,12 @@
                             "type": "string"
                           },
                           "startsAt": {
-                            "type": "string",
-                            "format": "date-time"
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time",
+                            "description": "UTC, or null when the time is unknown."
                           },
                           "endsAt": {
                             "type": [
@@ -3122,6 +3154,7 @@
           {
             "name": "game",
             "in": "path",
+            "description": "Game ID from GET /v1/games, for example genshin.",
             "schema": {
               "type": "string",
               "description": "Game ID from GET /v1/games"
@@ -3131,6 +3164,7 @@
           {
             "name": "q",
             "in": "query",
+            "description": "Words to look for in the English name or title.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -3141,6 +3175,7 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "How many rows to return.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -3152,6 +3187,7 @@
           {
             "name": "offset",
             "in": "query",
+            "description": "Rows to skip. Send nextOffset from the last answer to read on.",
             "schema": {
               "type": "integer",
               "minimum": 0,
@@ -3436,6 +3472,7 @@
           {
             "name": "game",
             "in": "path",
+            "description": "Game ID from GET /v1/games, for example genshin.",
             "schema": {
               "type": "string",
               "description": "Game ID from GET /v1/games"
@@ -3445,6 +3482,7 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "How many rows to return.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -3456,6 +3494,7 @@
           {
             "name": "offset",
             "in": "query",
+            "description": "Rows to skip. Send nextOffset from the last answer to read on.",
             "schema": {
               "type": "integer",
               "minimum": 0,
@@ -3738,6 +3777,7 @@
           {
             "name": "game",
             "in": "path",
+            "description": "Game ID from GET /v1/games, for example genshin.",
             "schema": {
               "type": "string",
               "description": "Game ID from GET /v1/games"
@@ -3747,6 +3787,7 @@
           {
             "name": "pulls",
             "in": "query",
+            "description": "How many pulls the player can make.",
             "schema": {
               "type": "integer",
               "minimum": 0,
@@ -3757,6 +3798,7 @@
           {
             "name": "pity",
             "in": "query",
+            "description": "Pulls since the last top-rarity character. At or above the hard pity the answer is 400.",
             "schema": {
               "type": "integer",
               "minimum": 0,
@@ -3767,6 +3809,7 @@
           {
             "name": "guaranteed",
             "in": "query",
+            "description": "true when the next top-rarity character is sure to be the featured one because the player lost the last 50/50 and has not used that guarantee yet.",
             "schema": {
               "type": "boolean",
               "default": false
@@ -4059,6 +4102,7 @@
           {
             "name": "q",
             "in": "query",
+            "description": "Words to look for in the English name or title.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -4069,6 +4113,7 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "How many rows to return.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -4080,6 +4125,7 @@
           {
             "name": "offset",
             "in": "query",
+            "description": "Rows to skip. Send nextOffset from the last answer to read on.",
             "schema": {
               "type": "integer",
               "minimum": 0,
@@ -4392,6 +4438,7 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "How many rows to return.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -4403,6 +4450,7 @@
           {
             "name": "offset",
             "in": "query",
+            "description": "Rows to skip. Send nextOffset from the last answer to read on.",
             "schema": {
               "type": "integer",
               "minimum": 0,
@@ -4691,6 +4739,7 @@
           {
             "name": "q",
             "in": "query",
+            "description": "Words to look for in the English name or title.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -4701,6 +4750,7 @@
           {
             "name": "game",
             "in": "query",
+            "description": "Game ID from GET /v1/games, for example genshin.",
             "schema": {
               "type": "string",
               "description": "Game ID from GET /v1/games"
@@ -4710,6 +4760,7 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "How many rows to return.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -4721,6 +4772,7 @@
           {
             "name": "offset",
             "in": "query",
+            "description": "Rows to skip. Send nextOffset from the last answer to read on.",
             "schema": {
               "type": "integer",
               "minimum": 0,

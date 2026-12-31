@@ -26,7 +26,7 @@
 <script>
   // Your key: https://kaption.one/developers/keys/
   const KEY = "kpt_your_key";
-  const GAMES = { genshin: ["Genshin", "#ffc65c"], starrail: ["Star Rail", "#7fe0f2"], zzz: ["ZZZ", "#ff9040"], wuwa: ["WuWa", "#45dccb"], endfield: ["Endfield", "#ffe920"] };
+  const GAMES = { genshin: ["Genshin", "#ffc65c"], starrail: ["Star Rail", "#7fe0f2"], zzz: ["ZZZ", "#ff9040"], wuwa: ["WuWa", "#45dccb"], endfield: ["Endfield", "#ffe920"], silverpalace: ["Silver Palace", "#99dacf"], nte: ["NTE", "#f8c7a4", "codes-only"] };
   const words = new Intl.RelativeTimeFormat("en"); // the language of "in 7 days"
 
   const ask = path => fetch("https://api.kaption.one/v1/" + path, {
@@ -47,23 +47,40 @@
 
   const last = {}; // a failed request keeps the last answer
   const latest = async path => last[path] = await ask(path) ?? last[path];
+  let expiry;
   async function load() {
-    const all = await Promise.all(Object.keys(GAMES).map(async game => {
-      const [calendar, codes] = await Promise.all([latest(game + "/calendar"), latest(game + "/codes")]);
-      const now = Date.now();
-      const on = (calendar?.items ?? []).filter(i => i.name && i.endsAt && Date.parse(i.endsAt) > now && !(Date.parse(i.startsAt) > now));
+    await Promise.all(Object.keys(GAMES).flatMap(game => [
+      latest(game + "/codes"),
+      GAMES[game][2] === "codes-only" ? null : latest(game + "/calendar"),
+    ]));
+    show();
+  }
+  function show() {
+    clearTimeout(expiry);
+    const now = Date.now();
+    let next = Infinity;
+    const all = Object.keys(GAMES).map(game => {
+      const on = (last[game + "/calendar"]?.items ?? []).filter(i => {
+        const end = Date.parse(i.endsAt);
+        if (!i.name || !(end > now)) return false;
+        const start = Date.parse(i.startsAt ?? i.startsDay);
+        next = Math.min(next, start > now ? start : end);
+        return !(start > now);
+      });
+      const codes = (last[game + "/codes"]?.items ?? []).filter(c => !c.expiresAt || Date.parse(c.expiresAt) > now).slice(0, 3);
+      for (const c of codes) if (c.expiresAt) next = Math.min(next, Date.parse(c.expiresAt));
       return [
         ...on.map(i => item(game, i.name, (i.kind === "reset" ? "resets " : "ends ") + left(i.endsAt), (i.characters ?? []).map(c => c.icon).filter(Boolean).slice(0, 3))),
-        ...(codes?.items ?? []).slice(0, 3).map(c => item(game, c.code, "code")),
+        ...codes.map(c => item(game, c.code, "code")),
       ];
-    }));
+    });
+    if (next < Infinity) expiry = setTimeout(show, Math.min(next - now, 2147483647));
     // One line from each game in turn.
     const items = all.flatMap((list, game) => list.map((box, n) => [n * all.length + game, box])).sort((a, b) => a[0] - b[0]).map(([, box]) => box);
-    if (!items.length) return; // keep what is on screen
     const row = document.getElementById("row");
     // The same items twice make the loop seamless.
     row.replaceChildren(...items, ...items.map(i => i.cloneNode(true)));
-    document.getElementById("bar").hidden = false;
+    document.getElementById("bar").hidden = !items.length;
     row.style.setProperty("--time", row.scrollWidth / 2 / 110 + "s"); // 110 pixels a second
   }
   load();
